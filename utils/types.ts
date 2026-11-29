@@ -5,6 +5,8 @@ export type Lap = {
     avgHr: number | null;
     maxHr: number | null;
     pace: number | null;
+    avgPower: number | null;
+
     eUp: number | null;
     eDown: number | null;
     isFast: boolean;
@@ -16,6 +18,10 @@ export type Lap = {
     name: string;
     date: Date;
     laps: Lap[];
+    avgHF: number;
+    maxHF: number;
+    avgPower:number;
+    maxPower:number;
     temperature: number | null;
     fitFileHash?: string;
     fitFileUri: string;

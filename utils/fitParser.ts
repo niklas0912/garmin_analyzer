@@ -14,6 +14,7 @@ type RawLap = {
   total_distance?: number;
   avg_heart_rate?: number;
   max_heart_rate?: number;
+  avg_Power?:number;
   lap_trigger?: number;
   total_ascent?: number;
   total_descent?: number;
@@ -378,7 +379,11 @@ function parseFit(buffer: ArrayBuffer): ParsedFit {
             case 16:
               lap.max_heart_rate = val;
               break;
-
+            case 19:
+              if (val !== 0xffff) {
+                lap.avg_Power = val; // Watt, keine Skalierung
+              }
+              break;
             case 21:
               lap.total_ascent = val;
               break;
@@ -491,6 +496,8 @@ console.log()
           lap.max_heart_rate < 220
             ? Math.round(lap.max_heart_rate)
             : null,
+        avgPower:
+           lap.avg_Power || null,
 
         pace:
           lap.total_elapsed_time !== undefined &&

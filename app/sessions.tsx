@@ -392,8 +392,8 @@ function log_session() {
           const fastLaps = item.laps.filter((l: any) => l.isFast);
           const relevantLaps = fastLaps.length > 0 ? fastLaps : item.laps;
 
-          const avgHr = meanOf(relevantLaps, 'avgHr');
-          const maxHr = maxOf(relevantLaps, 'maxHr');
+          const avgHr = item.avgHF;
+          const maxHr = item.maxHF;
 
           const avgpace = item.laps
             .map((l: any) => l.pace)

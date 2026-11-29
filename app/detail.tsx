@@ -1,3 +1,4 @@
+import { formatDuration } from '@/utils/basic_function';
 import type { Equipment } from '@/utils/types';
 import { Lap, Session, WorkoutType } from '@/utils/types';
 import { useEquipmentLookup } from '@/utils/useEquipmentLookup';
@@ -207,6 +208,7 @@ function logger (){
   const hasFastLaps = fastLaps.length > 0;
 
   const visibleLaps: Lap[] = showOnlyFast ? fastLaps : session.laps;
+  const isBike = session.woType.sports.includes("bike");
   return (
     <ScrollView contentContainerStyle={s.list}>
       <View>
@@ -286,16 +288,18 @@ function logger (){
         <View style={s.tableHeader}>
           <Text style={[s.th, { flex: 0.5 }]}>#</Text>
           <Text style={s.th}>Dist</Text>
+          <Text style={s.th}>Dur</Text>
           <Text style={s.th}>Ø HR</Text>
           <Text style={s.th}>Max HR</Text>
           <Text style={s.th}>Pace</Text>
+          {isBike && <Text style={s.th}>Leistung</Text>}
           <MaterialCommunityIcons name="elevation-rise" style={s.th}/>        
           <MaterialCommunityIcons name="elevation-decline" style={s.th}/>        
         </View>
 
         {/* Liste aller Runden, antippbar zum Markieren als "schnell" bzw.
             im Auswahlmodus zum Markieren für die Equipment-Zuweisung */}
-        {visibleLaps.map((item: any, index: number) => (
+        {visibleLaps.map((item: Lap, index: number) => (
           <TouchableOpacity
             key={item.index}
             style={[
@@ -312,9 +316,12 @@ function logger (){
                 ? `${(item.distance / 1000).toFixed(2)}k`
                 : `${Math.round(item.distance)}m`}
             </Text>
+            <Text style={[s.td, { color: '#FF4D4D' }]}>{formatDuration(item.duration) ?? '--'}</Text>
             <Text style={[s.td, { color: '#FF4D4D' }]}>{item.avgHr ?? '--'}</Text>
             <Text style={[s.td, { color: '#FF4D4D' }]}>{item.maxHr ?? '--'}</Text>
-            <Text style={[s.td, { color: '#4DB8FF' }]}>{formatPace(item.pace)}</Text>
+            { !isBike && <Text style={[s.td, { color: '#4DB8FF' }]}>{formatPace(item.pace)}</Text>}
+            { isBike && <Text style={[s.td, { color: '#4DB8FF' }]}>{item.pace != null ? (item.pace * 1000/3.6).toFixed(1) : '--'}</Text>}
+            { isBike && <Text style={[s.td, { color: '#4DB8FF' }]}>{(item.avgPower)}</Text>}
             <Text style={[s.td]}>{item.eUp ?? '--'}</Text>
             <Text style={[s.td]}>{item.eDown ?? '--'}</Text>
 

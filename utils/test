@@ -1,0 +1,59 @@
+= TYPE=3 NAME=session NUMBER=18
+--- timestamp=1151349371=2026-06-25T19:16:11Z
+--- start_time=1151349371=2026-06-25T19:16:11Z
+--- start_position_lat=581534298=48.7436418 deg
+--- start_position_long=109874197=9.2095488 deg
+--- total_elapsed_time=2490083=2490.083 s
+--- total_timer_time=2490083=2490.083 s
+--- total_distance=508313=5083.13 m
+--- total_strides=3197=3197 strides
+--- nec_lat=581534298=48.7436418 deg
+--- nec_long=110207634=9.2374972 deg
+--- swc_lat=581428257=48.7347535 deg
+--- swc_long=109870263=9.2092191 deg
+--- xxx38=581529249=581529249
+--- xxx39=109875568=109875568
+--- total_work=530535=530535 J
+--- unknown110="Laufen"
+--- enhanced_avg_speed=2041=7.348 km/h
+--- enhanced_max_speed=4078=14.681 km/h
+--- xxx152=0=0
+--- xxx168=1126523=1126523
+--- xxx211=2048=2048
+--- message_index=0=selected=0,reserved=0,mask=0
+--- total_calories=345=345 kcal
+--- avg_power=213=213 watts
+--- max_power=455=455 watts
+--- total_ascent=15=15 m
+--- total_descent=20=20 m
+--- first_lap_index=0=0
+--- num_laps=6=6
+--- normalized_power=220=220 watts
+--- avg_vertical_oscillation=805=80.5 mm
+--- avg_stance_time=2998=299.8 ms
+--- avg_vertical_ratio=1016=10.16 %
+--- avg_step_length=7936=793.6 mm
+--- xxx151=0=0
+--- xxx178=691=691
+--- xxx196=60=60
+--- event=8=session
+--- event_type=1=stop
+--- sport=1=running
+--- sub_sport=0=generic
+--- avg_heart_rate=102=102 bpm
+--- max_heart_rate=110=110 bpm
+--- avg_running_cadence=76=76 strides/min
+--- max_running_cadence=83=83 strides/min
+--- total_training_effect=13=1.3
+--- trigger=0=activity_end
+--- unknown81=0=0
+--- avg_fractional_cadence=95=0.74 rpm
+--- max_fractional_cadence=64=0.50 rpm
+--- total_anaerobic_training_effect=0=0.0
+--- xxx138=5=5,0
+--- xxx184=0=0
+--- xxx188=1=1
+--- xxx192=75=75
+--- xxx193=10=10
+--- xxx212=1=1
+==
