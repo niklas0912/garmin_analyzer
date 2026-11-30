@@ -1,3 +1,5 @@
+import { formatDuration, sum, toKm, weightedPace } from '@/utils/basic_function';
+import { formatPace } from '@/utils/fitParser';
 import { FontAwesome5, Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -5,6 +7,7 @@ import { PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
 import { dateKey, groupSessionsByDate, weekDistance, weekDuration } from '../../utils/sessionStats';
 import { loadAllWorkouts, loadCalendarWorkoutInfo, loadDayNotes, loadWorkoutTypes, saveCalendarWorkoutInfo, saveDayNote } from '../../utils/storage';
 import { Session, WorkoutType } from '../../utils/types';
+
 const COLORS = { bg: '#0D0D0D', card: '#1A1A1A', accent: '#C8F135', text: '#FFFFFF', muted: '#8A8A8A' };
 
 function getMonthGrid(year: number, month: number): Date[][] {
@@ -30,6 +33,38 @@ function getMonthGrid(year: number, month: number): Date[][] {
       break;
   }}
   return weeks;
+}
+
+ function buildSessionInfo(session: Session): string {
+  const sport = String(session.woType?.sports ?? '').toLowerCase();
+  const totalDistance = sum(session.laps.map(l => l.distance));
+
+  if (sport.includes('bike')) {
+    const duration = formatDuration(sum(session.laps.map(l => l.duration)));
+    return session.avgPower > 0
+      ? `${duration} @ ${Math.round(session.avgPower)}W`
+      : duration;
+  }
+
+  if (sport === 'running') {
+    const fastLaps = session.laps.filter(l => l.isFast);
+    const relevantLaps = fastLaps.length > 0 ? fastLaps : session.laps;
+    const pace = weightedPace(relevantLaps);
+    const paceText = pace != null ? ` @ ${formatPace(pace)}`:'';
+
+    if (fastLaps.length === 0) {
+      return `${toKm(totalDistance)}km${paceText}`;
+    }
+
+    const avgLapDistance = sum(fastLaps.map(l => l.distance)) / fastLaps.length;
+    return `${toKm(totalDistance)}km:\n${fastLaps.length} x ${toKm(avgLapDistance)}km${paceText}`;
+  }
+
+  return '';
+}
+
+export function buildDayInfo(sessions: Session[]): string {
+  return sessions.map(buildSessionInfo).filter(Boolean).join('\n');
 }
 
 export default function CalendarScreen() {
@@ -111,8 +146,8 @@ const panResponder = useRef(
                           {s.name.split(' ')[1] ?? s.name} 
                         </Text>
                         {key && (
-                        <Text style={styles.dotText} numberOfLines={1}>
-                          {calendarWorkoutInfos[key]}
+                        <Text style={styles.dotText} >
+                          {calendarWorkoutInfos[key] || buildSessionInfo(s)}
                         </Text>
                         )}
                       </View> 
@@ -201,9 +236,9 @@ function DayDetailSheet({ date, sessions, onClose, onSaved }: {
         );
       })}
 
-      <Text style={styles.label}>Notes</Text>
+      <Text style={styles.label1}>Notes</Text>
       <TextInput
-        style={styles.notesInput}
+        style={styles.notesInput1}
         multiline
         value={note}
         onChangeText={setNote}
@@ -212,9 +247,9 @@ function DayDetailSheet({ date, sessions, onClose, onSaved }: {
         placeholderTextColor={COLORS.muted}
       />
 
-      <Text style={styles.label}>Additional workout info</Text>
+      <Text style={styles.label2}>Additional workout info</Text>
       <TextInput
-        style={styles.notesInput}
+        style={styles.notesInput2}
         multiline
         value={workoutInfo}
         onChangeText={setWorkoutInfo}
@@ -255,18 +290,18 @@ const styles = StyleSheet.create({
   dayCell: {
     flex: 1,
     minHeight: 70,
-    padding: 4,
+    padding: 1.5,
     borderRightWidth: StyleSheet.hairlineWidth,
     borderRightColor: '#2A2A2A',
   },
   dayNumber: {
     color: COLORS.muted,
-    fontSize: 15,
+    fontSize: 12,
     marginBottom: 2,
   },
   dot: {
     borderRadius: 4,
-    paddingHorizontal: 4,
+    paddingHorizontal: 2,
     paddingVertical: 2,
     marginBottom: 2,
   },
@@ -344,17 +379,34 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginRight: 8,
   },
-  label: {
+  label1: {
     color: COLORS.muted,
     fontSize: 12,
     marginTop: 12,
     marginBottom: 6,
   },
-    notesInput: {
+  label2: {
+    color: COLORS.muted,
+    fontSize: 12,
+    marginTop: 12,
+    paddingBottom: 6,
+  },
+  notesInput1: {
     backgroundColor: '#242424',
     color: COLORS.text,
     borderRadius: 10,
     padding: 12,
+    minHeight: 80,
+    textAlignVertical: 'top',
+    fontSize: 14,
+    },
+    notesInput2: {
+    backgroundColor: '#242424',
+    color: COLORS.text,
+    borderRadius: 10,
+    padding: 12,
+    paddingBottom:100,
+    marginBottom: 200,
     minHeight: 80,
     textAlignVertical: 'top',
     fontSize: 14,

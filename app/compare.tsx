@@ -1,7 +1,8 @@
+import { formatDuration } from '@/utils/basic_function';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { meanOf } from "../utils/details_utils";
 import { formatPace } from '../utils/fitParser';
 import { loadWorkoutsByName } from '../utils/storage';
@@ -21,11 +22,14 @@ export default function comparScreen() {
         const filtered = (all as Session[]).filter((w: Session) => selectedIds.includes(w.id));
         setSessions(filtered as Session[]);
     });
-    }, [workout, ids]);
+    }, [workoutString, ids]);
 
 
-
-    
+const { width } = useWindowDimensions();
+const columns = Math.max(1, Math.min(sessions.length, 2));
+const columnWidth = Math.floor((width - 10 - (columns - 1) * 20) / columns);// 32 = seitliches Padding, ggf. anpassen
+  const isBike = sessions[0]?.woType.sports.includes("bike") ?? false;
+ 
 return (
  <ScrollView contentContainerStyle={s.list}>
     
@@ -37,23 +41,26 @@ return (
                    {showOnlyFast ? 'Show all' : 'Fast laps only'}
                  </Text>
                </TouchableOpacity>
-    <View style={{ flexDirection: 'row', gap: 20 }}>
+    
+  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 20 }}>
     {sessions.map(session => {
     const date = new Date(session.date);
     const fastLaps = session.laps.filter((l: Lap) => l.isFast);
     
     const hasFastLaps = fastLaps.length > 0;
     const visibleLaps: Lap[] = showOnlyFast ? fastLaps : session.laps;
+    // oben in der Komponente (useWindowDimensions aus 'react-native')
+
 
     return (
-      <View key={session.id} style={{ flex: 1 }}>
+      <View key={session.id} style={{ width: columnWidth  }}>
         {/* Datum über dem Tabellenkopf dieser Session */}
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
       <Text style={s.compareDate}>
         {date.toLocaleDateString('de-DE', { day: '2-digit', month: 'short', year: 'numeric' })}
       </Text>
     
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
         <Ionicons name="thermometer-outline" size={14} color="#C8F135" />
         <Text style={s.temperature}>
           {session.temperature != null ? `${session.temperature.toFixed(1)}°C` : "--"}
@@ -92,9 +99,11 @@ return (
         <View style={s.tableHeader}>
           <Text style={[s.th, { flex: 0.5 }]}>#</Text>
           <Text style={s.th}>Dist</Text>
+          <Text style={s.th}>Dur</Text>
           <Text style={s.th}>Ø HR</Text>
           <Text style={s.th}>Max HR</Text>
           <Text style={s.th}>Pace</Text>
+          {isBike && <Text style={s.th}>Power</Text>}
           <MaterialCommunityIcons name="elevation-rise" style={s.th}/>        
           <MaterialCommunityIcons name="elevation-decline" style={s.th}/>   
         </View>
@@ -112,9 +121,12 @@ return (
                     ? `${(item.distance / 1000).toFixed(2)}k`
                     : `${Math.round(item.distance)}m`}
                 </Text>
+                  <Text style={[s.td, { color: '#FF4D4D' }]}>{formatDuration(item.duration) ?? '--'}</Text>
                 <Text style={[s.td, { color: '#FF4D4D' }]}>{item.avgHr ?? '--'}</Text>
                 <Text style={[s.td, { color: '#FF4D4D' }]}>{item.maxHr ?? '--'}</Text>
-                <Text style={[s.td, { color: '#4DB8FF' }]}>{formatPace(item.pace)}</Text>
+                { !isBike && <Text style={[s.td, { color: '#4DB8FF' }]}>{formatPace(item.pace)}</Text>}
+                { isBike && <Text style={[s.td, { color: '#4DB8FF' }]}>{item.pace != null ? (item.pace * 1000/3.6).toFixed(1) : '--'}</Text>}
+                { isBike && <Text style={[s.td, { color: '#4DB8FF' }]}>{(item.avgPower)}</Text>}
                 <Text style={[s.td]}>{item.eUp ?? '--'}</Text>
                 <Text style={[s.td]}>{item.eDown ?? '--'}</Text>
               </TouchableOpacity>
@@ -126,7 +138,6 @@ return (
 </View>
     </ScrollView>
 
-
 );
 }
 
@@ -134,7 +145,7 @@ return (
 
 const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#0D0D0D' },
-  list: { padding: 16, paddingTop: 60, paddingBottom: 40 },
+  list: { padding: 5, paddingTop: 5, paddingBottom: 40 },
   title: { fontSize: 20, fontWeight: '800', color: '#F0F0F0', marginBottom: 4 },
   hint: { fontSize: 12, color: '#555555', marginBottom: 16 },
   summary: {
@@ -152,12 +163,12 @@ const s = StyleSheet.create({
     borderBottomWidth: 1, borderBottomColor: '#2E2E2E', marginBottom: 4,
   },
 //   th: { flex: 1, color: '#555555', fontSize: 11, textAlign: 'center' },
-th: {flex: 1, color: '#F0F0F0', fontSize: 8, textAlign: 'center' },
+th: {flex: 1, color: '#F0F0F0', fontSize: 7, textAlign: 'center' },
 
   row: { flexDirection: 'row', paddingVertical: 5, borderRadius: 6 },
   rowEven: { backgroundColor: '#1A1A1A' },
   rowFast: { backgroundColor: '#1A2A0A', borderLeftWidth: 3, borderLeftColor: '#C8F135' },
-  td: { flex: 1, color: '#F0F0F0', fontSize: 10, textAlign: 'center' },
+  td: { flex: 1, color: '#F0F0F0', fontSize: 8, textAlign: 'center' },
 
   thresholdRow: { flexDirection: 'row', gap: 8, marginBottom: 16 },
   thresholdInput: {

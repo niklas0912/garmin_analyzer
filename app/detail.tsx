@@ -292,7 +292,7 @@ function logger (){
           <Text style={s.th}>Ø HR</Text>
           <Text style={s.th}>Max HR</Text>
           <Text style={s.th}>Pace</Text>
-          {isBike && <Text style={s.th}>Leistung</Text>}
+          {isBike && <Text style={s.th}>Power</Text>}
           <MaterialCommunityIcons name="elevation-rise" style={s.th}/>        
           <MaterialCommunityIcons name="elevation-decline" style={s.th}/>        
         </View>

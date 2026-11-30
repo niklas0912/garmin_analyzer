@@ -298,7 +298,7 @@ const s = StyleSheet.create({
   },
   weekDetailText: { color: '#888888', fontSize: 13, marginBottom: 2 },
   weekDetailValue: { color: '#FFFFFF', fontSize: 18, fontWeight: '700' },
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
+  modalOverlay: { flex: 1, paddingBottom:40, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
   modalContainer: {
     backgroundColor: '#0D0D0D',
     padding: 16,

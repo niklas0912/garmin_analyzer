@@ -4,8 +4,7 @@
 
 
 # build android version
-source  ~/.zshrc 
-eas build --profile production --platform android
+source  ~/.zshrc  && eas build --profile production --platform android
 
 # update android version
 eas update --channel production --message "Y-Achse einstellbar"

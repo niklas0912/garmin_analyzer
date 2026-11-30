@@ -320,7 +320,6 @@ function log_session() {
 >
   <Ionicons name="close" size={20} color="#555555" />
 </TouchableOpacity>
-{selectedIds.size < 3 && (
 
   <TouchableOpacity
   style={s.cancelButton}
@@ -331,7 +330,6 @@ function log_session() {
 <Ionicons name="git-compare-outline" size={18} color="#4DB8FF" />
 <Text style={s.compareButton} > compare </Text>
 </TouchableOpacity>
-)}
   <TouchableOpacity
   style={s.cancelButton}
   onPress={() => {
