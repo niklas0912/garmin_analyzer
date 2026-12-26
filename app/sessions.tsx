@@ -180,7 +180,7 @@ async function handleImport(woType:WorkoutType) {
     Alert.alert('Importiert!', `${data.laps.length} Runden gespeichert.`);
   }
   // ── Session löschen ───────────────────────────────────────────────────────
-  async function handleDelete(id: string) {
+ async function handleDelete(id: string) {
     // Erst nachfragen bevor wir löschen
     Alert.alert('Löschen?', 'Diese Session wird entfernt.', [
       { text: 'Abbrechen', style: 'cancel' },
@@ -195,7 +195,7 @@ async function handleImport(woType:WorkoutType) {
       },
     ]);
   }
-  async function multipleHandleDelete(ids: Set<string>) {
+ async function multipleHandleDelete(ids: Set<string>) {
 //     const fitFilesDir = new Directory(Paths.document, 'fit-files');
 // if (fitFilesDir.exists) {
 //   fitFilesDir.delete();

@@ -3,12 +3,12 @@ import type { Equipment } from '@/utils/types';
 import { Lap, Session, WorkoutType } from '@/utils/types';
 import { useEquipmentLookup } from '@/utils/useEquipmentLookup';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { applyThresholdToLaps, formatThresholdInput, meanOf } from "../utils/details_utils";
 import { formatPace } from '../utils/fitParser';
-import { loadAllWorkouts, loadWorkoutTypes, repairSessionWoTypes, reparseAndUpdateWorkout, updateWorkout } from '../utils/storage';
+import { deleteWorkout, loadAllWorkouts, loadWorkoutTypes, repairSessionWoTypes, reparseAndUpdateWorkout, updateWorkout } from '../utils/storage';
 import { Sport } from '../utils/types';
 import EquipmentAssignment from './EquipmentAssignment';
 
@@ -170,7 +170,19 @@ function logger (){
    */
   function toggleLap(index: number) {
     if (!session) return;
-
+    const handleDelete = () => {
+       Alert.alert('Remove?', 'This session will be removed.', [
+    { text: 'Cancel', style: 'cancel' },
+    {
+      text: 'Remove',
+      style: 'destructive',
+      onPress: async () => {
+        await deleteWorkout(session.id);
+        router.back();
+      },
+    },
+  ]);
+};
     const updatedLaps = session.laps.map((lap: Lap) =>
       lap.index === index ? { ...lap, isFast: !lap.isFast } : lap
     );
@@ -197,7 +209,19 @@ function logger (){
     setSession(updatedSession);
     updateWorkout(updatedSession);
   }
-
+const handleDelete = () => {
+  Alert.alert('Remove?', 'This session will be removed.', [
+    { text: 'Cancel', style: 'cancel' },
+    {
+      text: 'Remove',
+      style: 'destructive',
+      onPress: async () => {
+        await deleteWorkout(session.id);
+        router.back();
+      },
+    },
+  ]);
+};
   async function reparse_workout(wo: Session): Promise<void> {
     const reparsedSession = await reparseAndUpdateWorkout(wo);
     setSession(reparsedSession); // optimistisches Update der UI
@@ -282,7 +306,15 @@ function logger (){
           <TouchableOpacity style={s.filterToggle} onPress={openTypePicker}>
             <Text style={s.filterToggleText}>Workout-Typ ändern</Text>
           </TouchableOpacity>
-        </View>
+          <TouchableOpacity
+            style={[s.trashBinBox, { alignSelf: 'stretch', justifyContent: 'center' }]}
+            onPress={handleDelete}
+            hitSlop={8}
+            accessibilityLabel="Workout löschen"
+          >
+            <Ionicons name="trash-outline" size={16} color="#FF5A5A" />
+          </TouchableOpacity>
+                  </View>
 
         {/* Tabellenkopf für die Lap-Liste */}
         <View style={s.tableHeader}>
@@ -416,6 +448,16 @@ const s = StyleSheet.create({
     marginBottom: 16,
     borderWidth: 1,
     borderColor: '#2E2E2E',
+  },
+    trashBinBox: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#080000',
+    borderRadius: 8,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    marginBottom: 16,
+    borderWidth: 1,
+    borderColor: '#080000',
   },
   filterToggleText: { color: '#C8F135', fontSize: 12, fontWeight: '600' },
   temperature: {
